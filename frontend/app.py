@@ -1,4 +1,4 @@
-"""Agentic Fraud & AML Intelligence Platform -- Streamlit Frontend.
+"""AML/FinCEN Transaction Monitoring System -- Streamlit Frontend.
 
 Launch with:
     streamlit run frontend/app.py
@@ -36,7 +36,7 @@ from frontend.components.chat_panel import render_chat_panel
 # Page config
 
 st.set_page_config(
-    page_title="AML Intelligence Platform",
+    page_title="AML/FinCEN Transaction Monitoring System",
     page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -395,8 +395,8 @@ def _render_welcome():
     # Hero header
     st.markdown(
         "<div class='app-hero'>"
-        "<p class='hero-overline'>AML Intelligence</p>"
-        "<p class='hero-title'>Fraud Investigation Platform</p>"
+        "<p class='hero-overline'>AML / FinCEN</p>"
+        "<p class='hero-title'>Transaction Monitoring System</p>"
         "<p class='hero-subtitle'>"
         "AI-Powered Detection, Explainability &amp; Investigation"
         "</p>"

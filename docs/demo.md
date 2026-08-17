@@ -1,6 +1,6 @@
 # Application Demo
 
-**Agentic Transaction Intelligence -- Feature Walkthrough**
+**Agentic Transaction Monitoring -- Feature Walkthrough**
 
 This document provides a detailed walkthrough of the application's capabilities using actual screenshots from the running system.
 

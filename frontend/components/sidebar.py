@@ -29,8 +29,8 @@ def render_sidebar(service):
     # Brand
     st.markdown(
         "<div class='sidebar-brand'>"
-        "<p class='sidebar-brand-overline'>AML Intelligence</p>"
-        "<p class='sidebar-brand-title'>Fraud Investigation Platform</p>"
+        "<p class='sidebar-brand-overline'>AML / FinCEN</p>"
+        "<p class='sidebar-brand-title'>Transaction Monitoring System</p>"
         "<p class='sidebar-brand-subtitle'>AI-Powered Detection &amp; Analysis</p>"
         "</div>",
         unsafe_allow_html=True,

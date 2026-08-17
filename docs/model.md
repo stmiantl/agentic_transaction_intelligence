@@ -2,7 +2,7 @@
 
 **AML Risk Scoring -- Model Documentation**
 
-> **Agentic Transaction Intelligence** -- a portfolio project demonstrating end-to-end anti-money laundering investigation powered by machine learning, multi-agent orchestration, and explainable AI.
+> **Agentic Transaction Monitoring** -- a portfolio project demonstrating end-to-end anti-money laundering investigation powered by machine learning, multi-agent orchestration, and explainable AI.
 
 ---
 

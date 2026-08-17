@@ -1,6 +1,6 @@
 # Architecture
 
-**Agentic Transaction Intelligence --- Technical Architecture**
+**Agentic Transaction Monitoring --- Technical Architecture**
 
 A multi-layer transaction investigation system combining machine learning, model explainability (SHAP), multi-agent AI workflows (LangGraph/LangChain), retrieval-augmented generation (RAG), and deterministic analytics within a single Streamlit application.
 

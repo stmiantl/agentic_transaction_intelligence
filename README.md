@@ -1,4 +1,4 @@
-# Agentic Transaction Intelligence
+# Agentic Transaction Monitoring
 
 ### Agentic AML Transaction Monitoring & Investigation Platform
 
@@ -388,7 +388,7 @@ Account IDs are hashed (SHA-256) in trace metadata for privacy. The application 
 ## Project Structure
 
 ```
-agentic_transaction_intelligence/
+agentic_transaction_monitoring/
 |
 |-- README.md                  This file
 |-- LICENSE                    MIT License
@@ -471,8 +471,8 @@ The trained model artifacts (`models/` directory) are committed to the repositor
 ### Setup
 
 ```bash
-git clone https://github.com/stmiantl/agentic_transaction_intelligence.git
-cd agentic_transaction_intelligence
+git clone https://github.com/stmiantl/agentic_transaction_monitoring.git
+cd agentic_transaction_monitoring
 
 python -m venv .venv
 ```
