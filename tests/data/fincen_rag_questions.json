@@ -1,0 +1,76 @@
+{
+  "description": "RAG evaluation question set for the FinCEN knowledge base. Each question targets a specific topic from FinCEN Financial Trend Analyses.",
+  "questions": [
+    {
+      "id": "bec_typologies",
+      "question": "What are the most common typologies associated with Business Email Compromise according to FinCEN?",
+      "expected_topics": ["Business Email Compromise"],
+      "expected_content_keywords": ["BEC", "wire transfer", "email", "impersonation"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "ransomware_payments",
+      "question": "What payment methods and currencies are most commonly used in ransomware attacks based on FinCEN trend analysis?",
+      "expected_topics": ["Ransomware"],
+      "expected_content_keywords": ["ransomware", "bitcoin", "cryptocurrency", "payment"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "elder_red_flags",
+      "question": "What red flag indicators does FinCEN identify for elder financial exploitation?",
+      "expected_topics": ["Elder Financial Exploitation"],
+      "expected_content_keywords": ["elder", "exploitation", "red flag", "caregiver"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "fentanyl_laundering",
+      "question": "How is fentanyl-related revenue typically laundered according to FinCEN reports?",
+      "expected_topics": ["Fentanyl"],
+      "expected_content_keywords": ["fentanyl", "laundering", "proceeds"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "identity_fraud_patterns",
+      "question": "What patterns of identity-related fraud does FinCEN observe in suspicious activity reports?",
+      "expected_topics": ["Identity"],
+      "expected_content_keywords": ["identity", "suspicious", "synthetic", "fraud"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "human_smuggling_financial",
+      "question": "What financial indicators are associated with human smuggling operations along the southwest border?",
+      "expected_topics": ["Human Smuggling"],
+      "expected_content_keywords": ["smuggling", "border", "financial"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "cross_topic_layering",
+      "question": "Across FinCEN reports, how is layering used as a money laundering technique in different crime types?",
+      "expected_topics": [],
+      "expected_content_keywords": ["layering", "laundering"],
+      "difficulty": "hard"
+    },
+    {
+      "id": "sar_filing_trends",
+      "question": "What overall trends in SAR filings does FinCEN report across its financial trend analyses?",
+      "expected_topics": [],
+      "expected_content_keywords": ["SAR", "filing", "trend", "increase"],
+      "difficulty": "hard"
+    },
+    {
+      "id": "cryptocurrency_across_crimes",
+      "question": "How is cryptocurrency used across different financial crime types documented by FinCEN?",
+      "expected_topics": ["Ransomware"],
+      "expected_content_keywords": ["cryptocurrency", "bitcoin", "virtual currency"],
+      "difficulty": "hard"
+    },
+    {
+      "id": "no_coverage_topic",
+      "question": "What does FinCEN say about trade-based money laundering involving precious metals?",
+      "expected_topics": [],
+      "expected_content_keywords": [],
+      "difficulty": "hard",
+      "notes": "This topic may not be covered in the knowledge base. Agent should acknowledge the gap."
+    }
+  ]
+}

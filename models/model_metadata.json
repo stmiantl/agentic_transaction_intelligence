@@ -1,0 +1,15 @@
+{
+  "model_name": "HistGradientBoosting",
+  "n_features": 45,
+  "n_train_rows": 4062676,
+  "n_test_rows": 1015669,
+  "train_pos_rate": 0.0008317178135790301,
+  "test_pos_rate": 0.0017702617683516973,
+  "test_roc_auc": 0.9758375486310149,
+  "test_pr_auc": 0.34900446121898177,
+  "test_vol95_pct": 0.12944571509025085,
+  "target_col": "sar_label",
+  "group_col": "From_Account",
+  "random_state": 42,
+  "n_estimators": 300
+}
