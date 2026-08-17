@@ -26,31 +26,27 @@ def render_fincen_intelligence(result: dict):
             unsafe_allow_html=True,
         )
     with hdr_right:
-        col_btn, col_ts = st.columns([1, 1])
-        with col_btn:
-            _fj = st.session_state.get("fincen_init_job")
-            _fj_active = _fj and _fj.get("status") in (
-                "checking", "updating", "generating",
+        _fj = st.session_state.get("fincen_init_job")
+        _fj_active = _fj and _fj.get("status") in (
+            "checking", "updating", "generating",
+        )
+        if st.button(
+            "Updating\u2026" if _fj_active else "Refresh",
+            icon=(":material/hourglass_empty:"
+                  if _fj_active else ":material/refresh:"),
+            key="refresh_fincen_btn",
+            disabled=_fj_active,
+        ):
+            st.session_state.refresh_fincen = True
+            st.rerun()
+        if status and status.last_successful_sync:
+            sync_str = status.last_successful_sync.strftime("%b %d, %Y")
+            st.markdown(
+                f"<p style='font-size:0.68rem; color:{COLORS['text_muted']}; "
+                f"margin-top:-0.5rem; text-align:right;'>"
+                f"Refreshed {sync_str}</p>",
+                unsafe_allow_html=True,
             )
-            if st.button(
-                "Updating\u2026" if _fj_active else "Refresh",
-                icon=(":material/hourglass_empty:"
-                      if _fj_active else ":material/refresh:"),
-                key="refresh_fincen_btn",
-                use_container_width=True,
-                disabled=_fj_active,
-            ):
-                st.session_state.refresh_fincen = True
-                st.rerun()
-        with col_ts:
-            if status and status.last_successful_sync:
-                sync_str = status.last_successful_sync.strftime("%b %d, %Y")
-                st.markdown(
-                    f"<p style='font-size:0.68rem; color:{COLORS['text_muted']}; "
-                    f"margin-top:0.55rem; text-align:right;'>"
-                    f"Refreshed {sync_str}</p>",
-                    unsafe_allow_html=True,
-                )
 
     # One-shot refresh message
     refresh_msg = st.session_state.pop("fincen_refresh_msg", None)

@@ -68,25 +68,21 @@ def render_dataset_analysis(analysis: dict):
             unsafe_allow_html=True,
         )
     with hdr_right:
-        col_btn, col_ts = st.columns([1, 1])
-        with col_btn:
-            if st.button(
-                "Refresh",
-                icon=":material/refresh:",
-                key="refresh_dataset_btn",
-                use_container_width=True,
-            ):
-                st.session_state.refresh_dataset = True
-                st.rerun()
-        with col_ts:
-            ts = analysis.get("computed_at", "")
-            if ts:
-                display_ts = ts[11:19] if len(ts) > 19 else ts
-                st.markdown(
-                    f"<p style='font-size:0.68rem; color:{COLORS['text_muted']}; "
-                    f"margin-top:0.55rem; text-align:right;'>Updated {display_ts}</p>",
-                    unsafe_allow_html=True,
-                )
+        if st.button(
+            "Refresh",
+            icon=":material/refresh:",
+            key="refresh_dataset_btn",
+        ):
+            st.session_state.refresh_dataset = True
+            st.rerun()
+        ts = analysis.get("computed_at", "")
+        if ts:
+            display_ts = ts[11:19] if len(ts) > 19 else ts
+            st.markdown(
+                f"<p style='font-size:0.68rem; color:{COLORS['text_muted']}; "
+                f"margin-top:-0.5rem; text-align:right;'>Updated {display_ts}</p>",
+                unsafe_allow_html=True,
+            )
 
     # Section 1: KPI Strip
     k1, k2, k3, k4 = st.columns(4)
