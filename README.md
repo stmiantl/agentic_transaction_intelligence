@@ -2,67 +2,85 @@
 
 ### Agentic AML Transaction Monitoring & Investigation Platform
 
-An end-to-end platform that combines machine learning risk scoring, model explainability (SHAP), multi-agent investigation workflows (LangGraph/LangChain), retrieval-augmented regulatory intelligence (FinCEN RAG), and conversational AI within a Streamlit dashboard.
+An end-to-end platform combining machine learning risk scoring, model explainability (SHAP), multi-agent investigation workflows (LangGraph/LangChain), retrieval-augmented regulatory intelligence (FinCEN RAG), and conversational AI within a Streamlit dashboard.
 
 > **Portfolio project** built on the [IBM Synthetic AML Dataset](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml). This is a demonstration of ML + agentic AI architecture, not a production AML system.
 
-<!-- ![Application Screenshot](docs/images/dashboard.png) -->
+![Application Screenshot](docs/images/app-overview.png)
 
 ---
 
-## Overview
+## Why This Project
 
-AML Transaction Intelligence demonstrates how traditional machine-learning transaction-monitoring models can be combined with agentic AI workflows to support risk prioritization, explainability, investigation, regulatory intelligence, and analyst interaction.
+Production AML systems face two problems: generating too many false alerts (wasting analyst time) and providing scores without explanation (making triage difficult). This project demonstrates an architecture that addresses both:
 
-The platform intentionally separates **deterministic analytical operations** (ML scoring, SHAP, transaction lookups, dataset analytics) from **LLM-powered reasoning** (investigation narratives, regulatory synthesis, conversational Q&A), showing that not everything in an AI-powered system needs an LLM.
+1. **Calibrated risk scoring** -- a model threshold tuned for 95% recall captures nearly all suspicious transactions while flagging only ~13% for review, rather than defaulting to 50/50 precision-recall trade-offs.
+2. **Explainable decisions** -- SHAP attribution shows *why* each score was assigned, not just *what* it is.
+3. **Agentic investigation** -- instead of handing an analyst a score and a spreadsheet, the system synthesizes model output, transaction history, and regulatory intelligence into a structured investigation report, then validates it through a review agent.
+4. **Domain-controlled interaction** -- the chat interface answers AML and model questions while refusing unrelated queries, demonstrating how conversational AI can be scoped for a professional domain.
 
 ---
 
-## Key Features
+## What the System Does
 
-### Risk Intelligence
-- Account-level AML risk scoring via HistGradientBoosting model
-- Decision threshold calibrated at 95% recall (0.0723)
-- SHAP-based feature attribution showing risk-increasing and risk-decreasing drivers
-- Fully deterministic — no LLM calls required
+| Capability | How It Works | LLM Required |
+|-----------|-------------|:------------:|
+| **Risk Intelligence** | ML model scores accounts, SHAP explains the score | No |
+| **Agentic Investigation** | LangGraph orchestrates investigation + review agents | Yes |
+| **Dataset Intelligence** | Deterministic Pandas analytics across the AML dataset | No |
+| **FinCEN Intelligence** | RAG pipeline retrieves and synthesizes regulatory reports | Yes |
+| **AML Chat** | Domain-restricted conversational interface with agent routing | Yes |
+| **Domain Guardrails** | Off-topic questions are rejected before reaching any agent | No |
 
-<!-- ![Risk Intelligence](docs/images/risk-intelligence.png) -->
+---
 
-### Investigation Agent
-- LangGraph-orchestrated multi-agent workflow
-- Gathers model evidence and transaction context
-- Investigation Agent drafts a structured report citing exact scores, amounts, and SHAP attributions
-- Case Review Agent validates every claim against raw tool outputs
-- At most one revision cycle before finalization
+## Application Walkthrough
 
-<!-- ![Investigation](docs/images/investigation.png) -->
+### 1. Dataset Intelligence
 
-### Data Insights
-- Standardized AML transaction analytics dashboard
-- Laundering rate analysis, transaction distributions, payment format breakdowns
-- Currency patterns, bank-level risk, network corridor analysis
-- All computations are deterministic Pandas operations — no LLM dependency
+Standardized AML analytics computed entirely with Pandas -- no LLM dependency. Covers transaction volumes, laundering rates, payment format breakdowns, currency patterns, bank-level risk, and network corridor analysis.
 
-<!-- ![Data Insights](docs/images/data-insights.png) -->
+![Dataset Intelligence](docs/images/data-analysis-overview.png)
 
-### FinCEN Intelligence
-- Automated scraping of FinCEN Financial Trend Analysis PDF reports
-- Document processing, chunking, and embedding via OpenAI
-- Persistent ChromaDB vector store with 7-day freshness rule
-- RAG-powered trend analysis and typology briefings with source citations
+![Dataset Intelligence - Charts](docs/images/data-analysis-details.png)
 
-<!-- ![FinCEN Intelligence](docs/images/fincen-intelligence.png) -->
+### 2. Risk Intelligence
 
-### AML Chat
-- Domain-restricted conversational assistant
-- Three-stage routing: domain guard, keyword router, LLM router
-- Routes queries to specialist agents (investigation, data analysis, FinCEN RAG)
-- Multi-agent synthesis for complex questions spanning multiple domains
+Account-level risk scoring via HistGradientBoosting model with SHAP-based feature attribution. Shows risk score, risk level, score source, top risk-increasing and risk-decreasing drivers, and model performance metrics -- all without any LLM calls.
 
-### Observability
-- LangSmith integration for trace logging, tool-call inspection, and latency analysis
-- Account IDs are hashed (SHA-256) in trace metadata for privacy
-- Optional — the application works without LangSmith
+```
+Account Transactions --> ML Risk Score --> SHAP Explainability --> Risk Drivers
+```
+
+![Risk Intelligence](docs/images/risk-intelligence.png)
+
+### 3. Agentic Investigation
+
+LangGraph-orchestrated multi-agent workflow that synthesizes ML scores, transaction evidence, and regulatory intelligence into a structured investigation report. A Case Review Agent validates every claim against raw tool outputs, with at most one revision cycle.
+
+![Investigation Overview](docs/images/investigation-overview.png)
+
+![Investigation Report](docs/images/investigation-report.png)
+
+### 4. FinCEN Intelligence
+
+RAG-powered regulatory intelligence from FinCEN Financial Trend Analysis reports. The pipeline scrapes, chunks, embeds, and retrieves report content with source citations and a 7-day automatic freshness rule.
+
+![FinCEN Intelligence](docs/images/fincen-intelligence.png)
+
+### 5. AML Chat
+
+Domain-restricted conversational assistant that routes queries to specialist agents. Supports questions about account risk, model behavior, SHAP drivers, transaction patterns, FinCEN intelligence, and AML concepts.
+
+![Chat - Model Question](docs/images/chat-model-question.png)
+
+### 6. Domain Guardrails
+
+Off-topic questions (recipes, weather, trivia) are intentionally rejected before reaching any agent or LLM. The chat system uses a three-stage routing architecture: domain guard, keyword router, and LLM router fallback.
+
+![Chat - Domain Guardrail](docs/images/chat-domain-guardrail.png)
+
+For a complete feature walkthrough, see [Application Demo](docs/demo.md).
 
 ---
 
@@ -159,6 +177,129 @@ flowchart TB
 | Gray | Data Stores |
 | Amber | External Services |
 
+See [Architecture Documentation](docs/architecture.md) for detailed component descriptions and source mapping.
+
+---
+
+## Machine Learning Pipeline
+
+### Pipeline Overview
+
+```mermaid
+flowchart LR
+    A["IBM AML<br/>Kaggle Dataset"] --> B["Preprocessing<br/>& EDA"]
+    B --> C["Feature<br/>Engineering"]
+    C --> D["Model Training<br/>& Evaluation"]
+    D --> E["Saved Model<br/>Artifacts"]
+    E --> F["Risk Score<br/>Inference"]
+    E --> G["SHAP<br/>Explainability"]
+    F --> H["Risk<br/>Intelligence"]
+    G --> H
+    H --> I["Investigation<br/>Agent"]
+```
+
+### Dataset
+
+| Property | Value |
+|----------|-------|
+| **Name** | IBM Transactions for Anti Money Laundering |
+| **Source** | [Kaggle](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) |
+| **File** | `HI-Small_Trans.csv` |
+| **Records** | ~5.1 million transactions |
+| **Type** | Synthetic (generated by IBM) |
+
+See [data/README.md](data/README.md) for download and setup instructions.
+
+### Notebooks
+
+| Stage | Notebook | Purpose | Output |
+|-------|----------|---------|--------|
+| EDA | `1_eda_hi_small_trans.ipynb` | Explores raw CSV, renames duplicate columns, statistical profiling | `data/interim/hi_small_trans_interim.parquet` |
+| Features | `2_feature_engineering_hi_small_trans.ipynb` | 45 features: transaction-level, account aggregates (`shift(1).expanding()`), payment format shares, behavioral ratios. Time-based 80/20 split. OHE fit on train only | `data/processed/` (train + test parquet) |
+| Modeling | `3_modeling_hi_small_trans.ipynb` | Compares RF, XGBoost, HistGradientBoosting via `StratifiedGroupKFold`. Calibrates decision threshold at 95% recall | `models/` (model, metadata, predictions) |
+| Inference | `4_inference_hi_small_trans.ipynb` | Scores new transactions using saved model artifacts | Ranked alert list |
+| SHAP | `5_shap_plots_hi_small_trans.ipynb` | Global and local SHAP visualizations for model interpretability | SHAP plots |
+
+### Key Design Decisions
+
+- **Time-based train/test split** prevents look-ahead bias (first 80% train, last 20% test)
+- **Account-level features use `shift(1).expanding()`** -- no same-row leakage
+- **Grouped cross-validation** by `From_Account` -- no account in both train and validation folds
+- **All models handle NaN natively** -- no imputation step
+- **One-hot encoding fit on training data only** -- prevents information leakage through category distributions
+
+---
+
+## Model Performance
+
+Final model performance on the **held-out, time-based test set** (1,015,669 transactions):
+
+| Metric | Value |
+|--------|-------|
+| Model | HistGradientBoosting (scikit-learn, `n_estimators=300`) |
+| Features | 45 (transaction-level + account-level aggregates) |
+| Training rows | 4,062,676 |
+| Test rows | 1,015,669 |
+| ROC AUC | 0.9758 |
+| PR AUC | 0.3490 |
+| Decision threshold | 0.0723 (calibrated at 95% recall) |
+
+### Operational Performance: Review Volume at 95% Recall
+
+Rather than evaluating the model only through generic classification metrics, the project measures how much investigative workload is required to capture 95% of known laundering activity. This translates model ranking performance into an operational transaction-monitoring metric.
+
+| Metric | Value |
+|--------|-------|
+| **Recall target** | 95% |
+| **Suspicious transactions captured** | 1,709 of 1,798 |
+| **Actual recall achieved** | 95.05% |
+| **Transactions requiring review** | 131,474 |
+| **Total evaluation transactions** | 1,015,669 |
+| **Review volume** | 12.94% |
+
+At the calibrated threshold of 0.0723, analysts would review approximately **1 in 8 transactions** to capture 95% of suspicious activity -- compared to RandomForest which would require reviewing ~73% of all transactions for the same recall.
+
+> The synthetic dataset's result demonstrates the methodology. A production system would require recalibration on real institutional data and regulatory validation.
+
+### Model Selection
+
+Three models were compared using 3-fold `StratifiedGroupKFold` cross-validation:
+
+| Model | Avg ROC AUC | Avg Review Volume at 95% Recall |
+|-------|-------------|--------------------------------|
+| **HistGradientBoosting** | **0.9680** | **13.48%** |
+| XGBoost | 0.9411 | 29.51% |
+| RandomForest | 0.8881 | 73.19% |
+
+HistGradientBoosting was selected for highest discrimination and lowest review volume.
+
+See [Model Documentation](docs/model.md) for the complete feature list, per-fold CV results, threshold calibration, and SHAP methodology.
+
+---
+
+## Agent Architecture
+
+The system intentionally separates **deterministic operations** from **LLM-powered reasoning**:
+
+**Deterministic Tools** (no LLM required):
+
+| Tool | Purpose |
+|------|---------|
+| Risk Scorer | ML inference + pre-computed score lookup |
+| SHAP Explainer | Per-transaction feature attribution via `TreeExplainer` |
+| Transaction Retrieval | Account transaction history + behavioral flags |
+| Dataset Analytics | 7-section standardized AML analytics pipeline |
+| FinCEN Retrieval | Similarity search against indexed FinCEN documents |
+
+**LLM Agents** (structured output via Pydantic schemas):
+
+| Agent | Tools | Output Schema | Purpose |
+|-------|-------|--------------|---------|
+| Investigation Agent | Model Analysis, Transactions | `InvestigationReport` | Draft investigative narrative grounded in evidence |
+| Case Review Agent | None | `CaseReviewReport` | Validate draft against raw tool outputs |
+| Data Analysis Agent | 7 analysis tools | `DataAnalysisResult` | Autonomous dataset exploration |
+| FinCEN RAG Agent | FinCEN Retrieval | `FinCENRAGResult` | Regulatory intelligence synthesis |
+
 ### Investigation Workflow
 
 ```mermaid
@@ -179,9 +320,11 @@ graph TD
     classDef last fill:#bfb6fc
 ```
 
-The revise-review loop runs at most **1 time** (configurable). Evidence gathered in the first step is cached and reused during revision — no redundant tool calls.
+The revise-review loop runs at most **1 time** (configurable). Evidence gathered in the first step is cached and reused during revision.
 
-### FinCEN RAG Pipeline
+---
+
+## FinCEN RAG Pipeline
 
 ```mermaid
 flowchart LR
@@ -201,78 +344,25 @@ flowchart LR
     end
 ```
 
-```mermaid
-flowchart TD
-    A["App Startup"] --> B{"Existing<br/>vector store?"}
-    B -->|No| D["Run full ingestion"]
-    B -->|Yes| C{"Fresh<br/>< 7 days?"}
-    C -->|Yes| E["Load cached store<br/><i>zero API calls</i>"]
-    C -->|No| D
-    D -->|Success| E
-    D -->|Failure| F["Fall back to<br/>existing data"]
-```
+- **Incremental updates** via SHA-256 content hashing -- unchanged documents are skipped
+- **7-day freshness rule** auto-refreshes stale data; falls back to existing data on failure
+- **Source deduplication** consolidates multiple chunks from the same PDF
+- **Offline ingestion / online retrieval** separation
+
+See [FinCEN RAG Documentation](docs/rag.md) for the full pipeline specification.
 
 ---
 
-## How It Works
+## Observability
 
-A typical investigation follows this path:
+Optional LangSmith integration provides trace-level observability for:
 
-1. **User selects an account** via the dashboard or chat interface.
-2. **ML model scores the account** — HistGradientBoosting produces a fraud probability for each transaction.
-3. **SHAP explains the score** — TreeExplainer identifies which features (round amounts, currency mismatches, velocity, etc.) increased or decreased the risk.
-4. **Transaction tools gather context** — recent transactions, behavioral flags, counterparty patterns.
-5. **FinCEN RAG retrieves regulatory intelligence** — relevant typologies and red flags from indexed FinCEN reports.
-6. **Investigation Agent writes a draft** — structured narrative citing exact scores, amounts, and SHAP attributions.
-7. **Case Review Agent validates it** — compares every claim against the raw tool outputs.
-8. **At most one revision occurs** — if the reviewer finds issues, the investigator corrects them using the reviewer's feedback.
-9. **Final report is displayed** — risk assessment, evidence citations, and review status.
+- LLM calls (prompts, responses, latency)
+- Agent execution traces
+- Tool call inputs/outputs
+- Investigation workflow state transitions
 
----
-
-## Machine Learning Model
-
-| Property | Value |
-|----------|-------|
-| Algorithm | HistGradientBoosting (scikit-learn) |
-| Features | 45 (transaction-level + account-level aggregates) |
-| Training rows | 4,062,676 |
-| Test rows | 1,015,669 |
-| Test ROC AUC | 0.9758 |
-| Test PR AUC | 0.3490 |
-| Decision threshold | 0.0723 (calibrated at 95% recall) |
-| Review volume | 12.9% of transactions flagged at 95% capture |
-
-Key design decisions:
-- **Time-based train/test split** prevents look-ahead bias
-- **Account-level features use `shift(1).expanding()`** — no same-row leakage
-- **Grouped cross-validation** by account — no account in both train and validation folds
-- **Threshold calibrated for 95% recall** — accepts ~13% review volume to catch 95% of suspicious transactions
-
-SHAP (TreeExplainer) provides per-transaction feature attribution, enabling investigators to understand *why* an account was flagged rather than just receiving a score.
-
-See [docs/model.md](docs/model.md) for detailed model documentation.
-
----
-
-## Agent Architecture
-
-The system separates deterministic operations from LLM reasoning:
-
-| Component | Type | LLM Required | Purpose |
-|-----------|------|:------------:|---------|
-| Risk Scorer | Deterministic tool | No | ML inference + pre-computed score lookup |
-| SHAP Explainer | Deterministic tool | No | Per-transaction feature attribution |
-| Transaction Retrieval | Deterministic tool | No | Account transaction history + behavioral flags |
-| Dataset Analytics | Deterministic pipeline | No | Standardized AML analytics (7 sections) |
-| FinCEN Retrieval | RAG tool | No | Similarity search against indexed documents |
-| Investigation Agent | LLM agent | Yes | Structured investigation narrative |
-| Case Review Agent | LLM agent | Yes | Quality validation against raw evidence |
-| Data Analysis Agent | LLM agent | Yes | Autonomous dataset exploration |
-| FinCEN RAG Agent | LLM agent | Yes | Regulatory intelligence synthesis |
-| Chat Router | LLM (fallback) | Sometimes | Routes queries to specialist agents |
-
-All agents use **structured output** via Pydantic schemas — every agent returns a typed, validated response rather than free-form text.
+Account IDs are hashed (SHA-256) in trace metadata for privacy. The application works without LangSmith -- set `LANGSMITH_TRACING=true` and provide a `LANGSMITH_API_KEY` to enable.
 
 ---
 
@@ -330,16 +420,47 @@ agentic_transaction_intelligence/
 |   |-- sync_fincen_knowledge.py   CLI: build/refresh FinCEN index
 |   |-- run_fincen_rag.py          CLI: query FinCEN knowledge base
 |
-|-- notebooks/                 ML pipeline (EDA, features, modeling, inference)
+|-- notebooks/                 ML pipeline (EDA, features, modeling, inference, SHAP)
 |-- models/                    Trained model artifacts and metadata
 |-- tests/                     Deterministic pytest suite (no API keys needed)
-|-- docs/                      Architecture, model, and RAG documentation
+|-- docs/                      Architecture, model, RAG, and demo documentation
 |-- data/                      Dataset directory (see data/README.md)
 ```
 
 ---
 
-## Installation
+## Reproducing the ML Pipeline
+
+```
+1. Download HI-Small_Trans.csv from Kaggle
+   https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml
+
+2. Place in data/raw/HI-Small_Trans.csv
+
+3. Run notebook 1 (EDA + cleaning)
+   notebooks/1_eda_hi_small_trans.ipynb
+   --> produces data/interim/hi_small_trans_interim.parquet
+
+4. Run notebook 2 (feature engineering)
+   notebooks/2_feature_engineering_hi_small_trans.ipynb
+   --> produces data/processed/ (train + test parquet files)
+
+5. Run notebook 3 (model training + evaluation)
+   notebooks/3_modeling_hi_small_trans.ipynb
+   --> produces models/ (model, metadata, predictions, CV results)
+
+6. (Optional) Run notebook 4 (inference demo)
+   notebooks/4_inference_hi_small_trans.ipynb
+
+7. Start the Streamlit application
+   streamlit run frontend/app.py
+```
+
+The trained model artifacts (`models/` directory) are committed to the repository, so steps 1-5 are only needed to reproduce the training pipeline. The application can run directly from step 7 if you have the interim dataset.
+
+---
+
+## Running the Application
 
 ### Prerequisites
 
@@ -372,15 +493,7 @@ Install dependencies:
 pip install -e ".[dev]"
 ```
 
-Or using pip directly:
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Configuration
+### Configuration
 
 Copy the environment template and fill in your API keys:
 
@@ -406,26 +519,7 @@ LANGSMITH_PROJECT=your_project_name
 
 See [.env.example](.env.example) for the full list of configuration options.
 
----
-
-## Data Setup
-
-1. Download the [IBM AML Dataset](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) from Kaggle.
-2. Place `HI-Small_Trans.csv` in `data/raw/`.
-3. Run the notebooks in order to generate features and train the model:
-
-```bash
-# Run notebooks 1-3 sequentially
-jupyter notebook notebooks/
-```
-
-See [data/README.md](data/README.md) for details.
-
----
-
-## Running the Application
-
-### Streamlit Dashboard
+### Launch
 
 ```bash
 streamlit run frontend/app.py
@@ -453,7 +547,7 @@ python scripts/run_fincen_rag.py --query "ransomware payment patterns"
 
 ## Testing
 
-The test suite is fully deterministic — it uses mocks and stubs, so **no API keys or LLM calls are needed**.
+The test suite is fully deterministic -- it uses mocks and stubs, so **no API keys or LLM calls are needed**.
 
 ```bash
 pytest
@@ -463,19 +557,15 @@ pytest
 
 ---
 
-## Background Processing
+## Documentation
 
-Long-running operations (investigations, chat queries, FinCEN refresh) run in background threads. Users can navigate between workspaces while tasks complete. The UI polls for completion and updates results automatically.
-
----
-
-## Security
-
-- API credentials are supplied exclusively through environment variables.
-- `.env` is excluded from version control via `.gitignore`.
-- Account IDs are hashed in observability traces for privacy.
-- Never commit credentials to source control.
-- For deployment, store credentials in the hosting platform's secret manager.
+| Document | Description |
+|----------|-------------|
+| [Application Demo](docs/demo.md) | Complete feature walkthrough with screenshots |
+| [Architecture](docs/architecture.md) | System architecture, component mapping, layer descriptions |
+| [Model Documentation](docs/model.md) | ML pipeline, 45 features, evaluation, SHAP methodology |
+| [FinCEN RAG Pipeline](docs/rag.md) | Ingestion, retrieval, caching, and freshness logic |
+| [Data Setup](data/README.md) | Dataset source, download instructions, directory structure |
 
 ---
 
@@ -500,18 +590,8 @@ Generated investigation narratives are AI-produced and would require human revie
 - Systematic evaluation of agent output quality
 - CI/CD pipeline with automated testing
 - Containerized deployment (Docker)
-- Scalable API layer (FastAPI) separating backend from frontend
 - Real-time transaction stream processing
 - Multi-model ensemble for improved detection
-
----
-
-## Documentation
-
-- [Architecture](docs/architecture.md) — detailed system architecture and component mapping
-- [Model Documentation](docs/model.md) — ML pipeline, features, evaluation, and SHAP
-- [FinCEN RAG Pipeline](docs/rag.md) — ingestion, retrieval, caching, and freshness logic
-- [Data Setup](data/README.md) — dataset source, download instructions, directory structure
 
 ---
 
