@@ -6,7 +6,7 @@ An end-to-end platform combining machine learning risk scoring, model explainabi
 
 > **Portfolio project** built on the [IBM Synthetic AML Dataset](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml). This is a demonstration of ML + agentic AI architecture, not a production AML system.
 
-![Application Screenshot](docs/images/app-overview.png)
+![Application Screenshot](docs/images/app-overview.jpg)
 
 ---
 
@@ -38,47 +38,61 @@ Production AML systems face two problems: generating too many false alerts (wast
 
 ### 1. Dataset Intelligence
 
-Standardized AML analytics computed entirely with Pandas -- no LLM dependency. Covers transaction volumes, laundering rates, payment format breakdowns, currency patterns, bank-level risk, and network corridor analysis.
+Standardized AML analytics computed entirely with Pandas -- no LLM dependency. The dashboard presents KPI metrics (5.1M transactions, 5,177 laundering cases, 0.102% laundering rate, $22.9T total value), transaction volume trends over time, and a laundering rate summary.
 
-![Dataset Intelligence](docs/images/data-analysis-overview.png)
+![Dataset Intelligence - Overview](docs/images/dataset-overview.jpg)
 
-![Dataset Intelligence - Charts](docs/images/data-analysis-details.png)
+Scrolling reveals laundering rate breakdowns by payment format (ACH dominates at 0.75%), transaction amount distributions comparing normal vs. laundering activity on a log scale, top currencies by volume with overlaid laundering rates, and the highest-risk banks ranked by laundering percentage.
 
-### 2. Risk Intelligence
+![Dataset Intelligence - Charts](docs/images/dataset-charts.jpg)
 
-Account-level risk scoring via HistGradientBoosting model with SHAP-based feature attribution. Shows risk score, risk level, score source, top risk-increasing and risk-decreasing drivers, and model performance metrics -- all without any LLM calls.
+The bottom section maps the top 10 high-risk bank-to-bank transaction corridors, displays network metrics (497K senders, 420.6K receivers, 4,501 corridors with laundering), and summarizes key AML insights -- all deterministic, no LLM required.
 
-```
-Account Transactions --> ML Risk Score --> SHAP Explainability --> Risk Drivers
-```
+![Dataset Intelligence - Corridors & Insights](docs/images/dataset-corridors.jpg)
 
-![Risk Intelligence](docs/images/risk-intelligence.png)
+### 2. View Data
 
-### 3. Agentic Investigation
+A searchable, filterable transaction browser across the full 5M-record dataset. Supports filtering by exact account ID, laundering label, and payment format, with paginated navigation.
 
-LangGraph-orchestrated multi-agent workflow that synthesizes ML scores, transaction evidence, and regulatory intelligence into a structured investigation report. A Case Review Agent validates every claim against raw tool outputs, with at most one revision cycle.
+![View Data](docs/images/view-data.jpg)
 
-![Investigation Overview](docs/images/investigation-overview.png)
+### 3. Risk Intelligence
 
-![Investigation Report](docs/images/investigation-report.png)
+Account-level risk scoring via HistGradientBoosting model with SHAP-based feature attribution. Entering an account ID triggers model loading and SHAP explanation generation.
 
-### 4. FinCEN Intelligence
+![Risk Intelligence - Loading](docs/images/risk-loading.jpg)
 
-RAG-powered regulatory intelligence from FinCEN Financial Trend Analysis reports. The pipeline scrapes, chunks, embeds, and retrieves report content with source citations and a 7-day automatic freshness rule.
+Results display the risk score, risk level (HIGH/LOW), score source, and transaction count, followed by SHAP risk drivers split into risk-increasing (red) and risk-decreasing (green) factors. Model performance metrics show the calibrated decision threshold (0.0723) and the 95% suspicious capture rate at 12.9% review volume.
 
-![FinCEN Intelligence](docs/images/fincen-intelligence.png)
+![Risk Intelligence - Results](docs/images/risk-results.jpg)
 
-### 5. AML Chat
+### 4. Agentic Investigation
 
-Domain-restricted conversational assistant that routes queries to specialist agents. Supports questions about account risk, model behavior, SHAP drivers, transaction patterns, FinCEN intelligence, and AML concepts.
+LangGraph-orchestrated multi-agent workflow that synthesizes ML scores, transaction evidence, and regulatory intelligence into a structured investigation report. The overview shows risk KPIs, an executive summary, model assessment, and SHAP risk drivers alongside the investigation findings and review assessment sections.
 
-![Chat - Model Question](docs/images/chat-model-question.png)
+![Investigation - Overview](docs/images/investigation-overview.jpg)
 
-### 6. Domain Guardrails
+Scrolling reveals transaction observations, relevant AML typologies identified by the agent, recommended next steps for analysts, and the full investigation narrative. A Case Review Agent validates every claim against raw tool outputs, with at most one revision cycle.
 
-Off-topic questions (recipes, weather, trivia) are intentionally rejected before reaching any agent or LLM. The chat system uses a three-stage routing architecture: domain guard, keyword router, and LLM router fallback.
+![Investigation - Report](docs/images/investigation-report.jpg)
 
-![Chat - Domain Guardrail](docs/images/chat-domain-guardrail.png)
+### 5. FinCEN Intelligence
+
+RAG-powered regulatory intelligence from FinCEN Financial Trend Analysis reports. The pipeline scrapes, chunks, embeds, and retrieves report content into a vector database (17 documents indexed). The intelligence briefing surfaces trend insights on ransomware, human smuggling, and fraud typologies -- each with source citations linking back to the original FinCEN publications.
+
+![FinCEN Intelligence](docs/images/fincen-intelligence.jpg)
+
+### 6. AML Chat
+
+Domain-restricted conversational assistant with multi-agent routing. The chat panel is available on every workspace view. Here a user asks about a SHAP risk driver (`ohe_Payment_Format_ACH`) and receives a contextual explanation of what the feature means and why it contributes to risk.
+
+![Chat - Model Question](docs/images/chat-response.jpg)
+
+### 7. Domain Guardrails
+
+Requests outside the AML domain are rejected before reaching any agent or LLM. The chat system uses a three-stage routing architecture: domain guard, keyword router, and LLM router fallback. In this example, a request for personal information (social security numbers) is refused with an explanation of the system's scope.
+
+![Chat - Domain Guardrail](docs/images/chat-guardrail.jpg)
 
 For a complete feature walkthrough, see [Application Demo](docs/demo.md).
 
